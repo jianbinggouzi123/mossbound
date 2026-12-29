@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>苔光秘境 · Mossbound</title>
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <svg style="display: none">
+      <defs>
+        <symbol id="sound" viewBox="0 0 24 24">
+          <path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14" />
+        </symbol>
+        <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zm13-1 6 7m0-7-6 7" /></symbol>
+        <symbol id="help" viewBox="0 0 24 24"><path d="M7 8C7 1 18 1 17 8c0 3-5 3-5 7M12 20v.2" /></symbol>
+        <symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v7h7M3 11a9 9 0 1 1 2 7" /></symbol>
+        <symbol id="sword" viewBox="0 0 24 24">
+          <path d="m4 20 5-5m-4-2 6 6m-3-5L17 4l4-1-1 4-10 9Z" />
+        </symbol>
+        <symbol id="shield" viewBox="0 0 24 24">
+          <path d="M4 5Q10 5 12 2Q14 5 20 5V12L18 17L12 22L6 17L4 12Z" />
+        </symbol>
+        <symbol id="heart" viewBox="0 0 24 24">
+          <path fill="currentColor" d="M12 21 3 12C-2 4 7 0 12 7C17 0 26 4 21 12Z" />
+        </symbol>
+        <symbol id="deck" viewBox="0 0 24 24">
+          <rect x="8" y="3" width="13" height="17" rx="2" />
+          <path d="M5 5 2 6l3 15h11m-2-14-3 4 3 4 3-4Z" />
+        </symbol>
+        <symbol id="next" viewBox="0 0 24 24"><path d="M2 12h19m-8-7 8 7-8 7" /></symbol>
+      </defs>
+    </svg>
+    <main>
+      <div id="woods"></div>
+      <div id="motes"></div>
+      <header>
+        <h1><img src="icon.svg" alt="" />苔光秘境</h1>
+        <div class="route">
+          <div id="stages"></div>
+          <div id="location"></div>
+        </div>
+        <nav>
+          <button aria-label="切换音效" title="切换音效" id="volume">
+            <svg><use href="#sound" /></svg>
+          </button>
+          <button aria-label="玩法" title="玩法说明" id="manual">
+            <svg><use href="#help" /></svg>
+          </button>
+          <button aria-label="重新开始" title="重新开始" id="restart">
+            <svg><use href="#reset" /></svg>
+          </button>
+        </nav>
+      </header>
+      <div id="arena">
+        <div class="actor" id="hero">
+          <div class="sprite"></div>
+          <div class="unit">
+            <div class="line"><b>狐影游侠</b><span class="def"></span></div>
+            <div class="hp"></div>
+            <div class="buff"></div>
+          </div>
+        </div>
+        <div class="actor" id="foe">
+          <div class="sprite"></div>
+          <div id="intent"></div>
+          <div class="unit">
+            <div class="line"><b></b><span class="def"></span></div>
+            <div class="hp"></div>
+            <div class="buff"></div>
+          </div>
+        </div>
+      </div>
+      <div id="turn"></div>
+      <div id="notice" role="status"></div>
+      <section id="bottom">
+        <div id="left">
+          <div id="orb"><span id="mana"></span><small>/ 3</small></div>
+          <div id="manaLabel">行动力</div>
+        </div>
+        <div id="hand"></div>
+        <div id="right">
+          <button id="end" class="gold">
+            结束回合<svg><use href="#next" /></svg></button
+          ><button id="pile">
+            <svg><use href="#deck" /></svg><span></span>
+          </button>
+        </div>
+      </section>
+    </main>
+    <dialog id="popup"></dialog>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

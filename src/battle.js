@@ -1,3 +1,4 @@
+import { extra, enemies, styles, enemyId, road, loot, directDamage } from './expedition.js';
 export const cards = [
   { name: '疾风斩', cost: 1, type: '攻击', desc: '造成 7 点伤害', hit: 7 },
   { name: '坚木盾', cost: 1, type: '防御', desc: '获得 7 点护盾', block: 7 },
@@ -8,6 +9,7 @@ export const cards = [
   { name: '雷霆一击', cost: 1, type: '法术', desc: '造成 10 点伤害，削弱敌人 4 点攻击', hit: 10, weaken: 4 },
   { name: '风之羽', cost: 0, type: '辅助', desc: '抽 2 张牌', draw: 2 },
   { name: '破阵重斧', cost: 2, type: '攻击', desc: '造成 24 点伤害', hit: 24 },
+  ...extra,
 ];
 export const foes = [
   {
@@ -42,6 +44,7 @@ export const foes = [
       [22, 0],
     ],
   },
+  ...enemies,
 ];
 export const rewards = [
   [6, 8, 5],
@@ -55,19 +58,36 @@ export function shuffle(list, rng = Math.random) {
   }
   return copy;
 }
-export function game(rng = Math.random) {
-  const g = { stage: 0, hp: 50, max: 50, deck: [0, 1, 2, 7, 4, 1, 0, 3, 1, 5], rng, total: 0, played: 0 };
+export function game(rng = Math.random, style = -1, hard = false) {
+  const g = {
+    stage: 0,
+    style,
+    hard: !!(hard && styles[style]),
+    journey: !!styles[style],
+    force: 0,
+    hp: 50,
+    max: 50,
+    deck: [0, 1, 2, 7, 4, 1, 0, 3, 1, 5],
+    rng,
+    total: 0,
+    played: 0,
+  };
+  if (g.journey) g.deck[4] = styles[style].first;
   encounter(g);
   return g;
 }
 function encounter(g) {
-  const f = foes[g.stage];
+  const f = foes[enemyId(g)];
   Object.assign(g, {
     phase: 'turn',
     turn: 1,
     energy: 3,
-    enemy: f.hp,
-    guard: 0,
+    capacity: 3,
+    enemy: Math.round(f.hp * (g.hard ? 1.18 : 1)),
+    guard: enemyId(g) === 5 ? 18 : 0,
+    bonus: 0,
+    used: 0,
+    retain: false,
     block: 0,
     burn: 0,
     weaken: 0,
@@ -76,7 +96,7 @@ function encounter(g) {
     discard: [],
     pile: shuffle(g.deck, g.rng),
   });
-  if (g.stage === 0) g.pile = [0, 1, 2, 7, 4, ...shuffle(g.deck.slice(5), g.rng)];
+  if (g.stage === 0) g.pile = [...g.deck.slice(0, 5), ...shuffle(g.deck.slice(5), g.rng)];
   else {
     const i = g.pile.indexOf(g.deck.at(-1));
     g.pile.unshift(...g.pile.splice(i, 1));
@@ -94,13 +114,23 @@ function draw(g, n) {
   }
 }
 export function intent(g) {
-  const pattern = foes[g.stage].pattern;
+  const pattern = foes[enemyId(g)].pattern;
   const [damage, shield] = pattern[(g.turn - 1) % pattern.length];
-  return { damage: Math.max(0, damage - g.weaken), shield };
+  const id = enemyId(g);
+  const extra =
+    id === 4
+      ? 2 * (g.turn - 1)
+      : id === 6 && g.enemy <= Math.round(foes[id].hp * (g.hard ? 1.18 : 1)) / 2
+        ? 5
+        : 0;
+  return {
+    damage: Math.max(0, damage + extra + (g.hard ? 2 : 0) - g.weaken),
+    shield: shield + (id === 3 ? 3 : 0),
+  };
 }
 function victory(g) {
   if (g.enemy > 0) return false;
-  g.phase = g.stage === foes.length - 1 ? 'won' : 'reward';
+  g.phase = g.stage === (g.journey ? road.length : 3) - 1 ? 'won' : g.journey ? 'camp' : 'reward';
   return true;
 }
 function attack(g, n) {
@@ -111,14 +141,21 @@ function attack(g, n) {
 export function play(g, index) {
   const id = g.hand[index],
     c = cards[id];
-  if (!c || c.cost > g.energy || g.phase !== 'turn' || (c.heal && g.hp === g.max)) return false;
+  if (!c || c.cost > g.energy || g.phase !== 'turn' || (c.heal && !c.draw && g.hp === g.max)) return false;
   g.hand.splice(index, 1);
   g.energy -= c.cost;
   g.played++;
-  if (c.hit) for (let i = 0; i < (c.times || 1); i++) attack(g, c.hit);
+  if (c.hit) {
+    const damage = directDamage(g, c);
+    for (let i = 0; i < (c.times || 1); i++) attack(g, damage);
+  }
+  g.used++;
+  if (c.detonate) g.burn = 0;
+  if (c.retain) g.retain = true;
+  g.bonus += c.bonus || 0;
   if (c.heal) g.hp = Math.min(g.max, g.hp + c.heal);
-  g.burn += c.burn || 0;
-  g.block += c.block || 0;
+  if (c.burn) g.burn += c.burn + (g.style === 0 ? 2 : 0);
+  if (c.block) g.block += c.block + (g.style === 1 ? 3 : 0);
   g.weaken += c.weaken || 0;
   g.counter += c.counter || 0;
   if (c.draw) draw(g, c.draw);
@@ -144,15 +181,17 @@ export function endTurn(g) {
   g.hand = [];
   g.turn++;
   g.total++;
-  g.energy = 3;
-  g.block = g.counter = g.weaken = 0;
+  g.energy = g.capacity = 3 + g.bonus;
+  g.block = g.retain ? Math.max(0, g.block - action.damage) : 0;
+  g.retain = false;
+  g.used = g.bonus = g.counter = g.weaken = 0;
   draw(g, 5);
   return true;
 }
 export function reward(g, id) {
-  if (g.phase !== 'reward' || !rewards[g.stage].includes(id)) return false;
+  if (g.phase !== 'reward' || !(g.journey ? loot : rewards)[g.stage].includes(id)) return false;
   g.deck.push(id);
-  g.hp = Math.min(g.max, g.hp + 14);
+  if (!g.journey) g.hp = Math.min(g.max, g.hp + 14);
   g.stage++;
   g.total++;
   encounter(g);

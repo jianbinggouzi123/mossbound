@@ -794,3 +794,202 @@ dialog.wide {
     padding: 0.23rem 0.4rem;
   }
 }
+#trip {
+  width: auto;
+  padding: 0 1.25rem;
+  border-radius: 2rem;
+  color: #ffe99e;
+  letter-spacing: 0.08rem;
+}
+.special .art {
+  background-image: url(art/skills.webp);
+}
+.enhanced .desc {
+  color: #913214;
+  font-weight: 900;
+}
+.expedition #stages div {
+  width: 0.85rem;
+}
+.expedition #woods {
+  background-image: url(art/temple.webp);
+  filter: none;
+}
+.expedition[data-stage='1'] #woods,
+.expedition[data-stage='0'] #woods,
+.expedition[data-stage='2'] #woods {
+  background-image: url(art/woods.webp);
+}
+.expedition[data-stage='1'] #woods {
+  filter: hue-rotate(75deg);
+}
+.expedition[data-stage='2'] #woods {
+  filter: hue-rotate(-35deg);
+}
+.expedition[data-stage='4'] #woods {
+  filter: hue-rotate(46deg);
+}
+.expedition[data-stage='6'] #woods {
+  filter: hue-rotate(120deg) saturate(1.32);
+}
+.expedition[data-stage='3'] #foe .sprite,
+.expedition[data-stage='4'] #foe .sprite,
+.expedition[data-stage='5'] #foe .sprite,
+.expedition[data-stage='6'] #foe .sprite {
+  background-image: url(art/monsters.webp);
+  top: var(--delta);
+  bottom: calc(-1 * var(--delta));
+}
+.expedition[data-stage='3'] #foe .sprite {
+  background-position: 0 0;
+  --delta: 13%;
+}
+.expedition[data-stage='4'] #foe .sprite {
+  background-position: 100% 0;
+  --delta: 11%;
+}
+.expedition[data-stage='5'] #foe .sprite {
+  background-position: 0 100%;
+  --delta: 5%;
+}
+.expedition[data-stage='6'] #foe .sprite {
+  background-position: 100% 100%;
+  --delta: 5%;
+}
+.expedition[data-stage='6'] #foe {
+  width: min(33vh, 27vw);
+}
+#trait {
+  position: absolute;
+  bottom: calc(98% + 3.1rem);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 0.86rem;
+  text-shadow: 0 2px 3px #13123a;
+  background: #160f27bc;
+  border: 1px solid #ffdc7d6b;
+  border-radius: 1rem;
+  padding: 0.37rem 0.76rem;
+  color: #ffe5b2;
+}
+.stylebox {
+  display: grid;
+  gap: 0.66rem;
+  margin: 1rem auto;
+  text-align: left;
+}
+.stylebox button,
+.remove button {
+  background: #092d2dcb;
+  border: 1px solid #7e9468;
+  border-radius: 0.65rem;
+  padding: 0.83rem 1rem;
+  gap: 1.2rem;
+  justify-content: start;
+  text-align: left;
+}
+.stylebox button:disabled {
+  opacity: 0.5;
+}
+.stylebox b {
+  color: #ffdc78;
+  font-size: 1.15rem;
+  white-space: nowrap;
+}
+.stylebox span {
+  line-height: 1.55;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+.stylebox button:hover,
+.remove button:hover {
+  border-color: var(--gold);
+}
+.remove {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.38rem;
+}
+.difficult {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.56rem;
+  font-size: 0.89rem;
+  color: #ffce95;
+  cursor: pointer;
+}
+.difficult input {
+  accent-color: gold;
+}
+.mapline {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  font-size: 0.84rem;
+  margin: 1rem auto 1.5rem;
+}
+.mapline span {
+  background: #0f312d;
+  border-radius: 1rem;
+  padding: 0.32rem 0.54rem;
+}
+.mapline .current {
+  color: #163329;
+  background: #ffdb76;
+}
+@media (orientation: portrait) {
+  #trip {
+    padding: 0 0.72rem;
+    font-size: 0.92rem;
+  }
+  nav {
+    gap: 0.4rem;
+  }
+  h1 {
+    font-size: 1.37rem;
+  }
+  #trait {
+    bottom: calc(91% + 2.95rem);
+    white-space: normal;
+    width: 43vw;
+    text-align: center;
+    font-size: 0.8rem;
+  }
+  .expedition[data-stage='6'] #foe {
+    width: min(40vw, 21vh);
+  }
+  .actions {
+    flex-wrap: wrap;
+  }
+  dialog .actions {
+    gap: 1rem;
+  }
+  .remove button {
+    padding: 0.6rem 0.34rem;
+  }
+}
+@media (max-height: 720px) and (orientation: portrait) {
+  #trait {
+    font-size: 0.71rem;
+    bottom: calc(86% + 2.47rem);
+    padding: 0.23rem 0.42rem;
+  }
+  .expedition #foe {
+    width: min(32vw, 18vh) !important;
+  }
+}
+@media (max-width: 355px) {
+  h1 {
+    font-size: 1.15rem;
+  }
+  h1 img {
+    width: 2.1rem;
+  }
+  #trip {
+    font-size: 0.87rem;
+    padding: 0 0.55rem;
+  }
+}
